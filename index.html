@@ -4,61 +4,46 @@
     <meta charset="UTF-8">
     <title>Canvas Videojuego</title>
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- CSS -->
     <link rel="stylesheet" href="assets/css/styles.css">
-
-    <!-- Favicon -->
-    <link rel="icon" href="assets/img/favicon.jpg" type="image/jpg">
+    <link rel="icon" href="assets/img/favicon.jpg">
 </head>
 
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-dark bg-dark shadow">
+<nav class="navbar navbar-dark bg-dark">
     <div class="container">
-        <span class="navbar-brand fw-bold">🎮 Canvas Game</span>
+        <span class="navbar-brand">🎮 Canvas Game</span>
     </div>
 </nav>
 
-<!-- CONTENIDO -->
-<div class="container my-5 text-center">
+<div class="container text-center my-5">
 
     <h1 class="titulo">Juego de Partículas</h1>
-    <p class="subtitulo">Explota círculos y sube de nivel 🚀</p>
 
-    <!-- CONTADOR -->
     <h5 id="contador">Progreso: 0/10 (0%)</h5>
     <h6 id="nivel">Nivel: 0</h6>
 
-    <!-- BARRA -->
-    <div class="progress mb-3" style="height:20px;">
-        <div id="barraProgreso" class="progress-bar bg-success" style="width:0%">0%</div>
+    <div class="progress mb-3">
+        <div id="barraProgreso" class="progress-bar" style="width:0%">0%</div>
     </div>
 
-    <!-- MENSAJE -->
-    <div id="mensajeNivel" class="fw-bold mb-3"></div>
+    <div id="mensajeNivel" class="mb-3 fw-bold"></div>
 
-    <!-- BOTÓN -->
     <button class="btn btn-primary mb-4" onclick="iniciarColision()">
-        Reiniciar Juego
+        Reiniciar
     </button>
 
-    <!-- CANVAS -->
     <div class="canvas-container mx-auto">
         <canvas id="canvas2"></canvas>
     </div>
 
 </div>
 
-<!-- FOOTER -->
-<footer class="bg-dark text-white text-center py-3 mt-auto">
-    Desarrollado por <strong>Aylin Guadalupe Lucas Alvarado</strong> 💻
+<footer class="bg-dark text-white text-center py-3">
+    Aylin Guadalupe Lucas Alvarado 💻
 </footer>
 
-<!-- JS -->
 <script src="assets/js/main_colision.js"></script>
 
 </body>

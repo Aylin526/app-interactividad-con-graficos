@@ -10,8 +10,7 @@ let circles2 = [];
 let particles = [];
 let anim2;
 
-// 🎮 GAME DATA
-let eliminados = 0;
+// 🎮 GAME
 let eliminadosNivel = 0;
 let nivel = 0;
 let velocidadGlobal = 1;
@@ -35,13 +34,17 @@ canvas2.addEventListener("click", ()=>{
             crearExplosion(c.x, c.y, c.color);
             circles2.splice(i,1);
 
-            eliminados++;
             eliminadosNivel++;
 
+            // 🔥 subir nivel
             if(eliminadosNivel === 10){
                 nivel++;
                 eliminadosNivel = 0;
+
                 velocidadGlobal += 0.3;
+
+                crearCirculos(); // 🔄 NUEVO NIVEL
+
                 mostrarMensajeNivel();
             }
 
@@ -50,22 +53,31 @@ canvas2.addEventListener("click", ()=>{
     }
 });
 
+// 🔄 CREAR CÍRCULOS
+function crearCirculos(){
+    circles2 = [];
+
+    for(let i=0;i<NUM_CIRCLES;i++){
+        let r=Math.random()*20+10;
+        let x=Math.random()*(canvas2.width-2*r)+r;
+        let y=Math.random()*canvas2.height;
+
+        circles2.push(new Circle2(x,y,r));
+    }
+}
+
 class Circle2 {
     constructor(x,y,r){
         this.x=x;
         this.y=y;
         this.r=r;
         this.color="rgba(0,200,255,0.6)";
-        this.dx=(Math.random()-0.5)*2 * velocidadGlobal;
-        this.dy=-(Math.random()*1+0.5) * velocidadGlobal;
+        this.dx=(Math.random()-0.5)*2;
+        this.dy=-(Math.random()*1+0.5);
     }
 
     draw(){
-        let g=ctx2.createRadialGradient(
-            this.x,this.y,this.r*0.1,
-            this.x,this.y,this.r
-        );
-
+        let g=ctx2.createRadialGradient(this.x,this.y,this.r*0.1,this.x,this.y,this.r);
         g.addColorStop(0,"white");
         g.addColorStop(0.3,this.color);
         g.addColorStop(1,"transparent");
@@ -79,8 +91,8 @@ class Circle2 {
     update(){
         if(this.x+this.r>canvas2.width||this.x-this.r<0) this.dx*=-1;
 
-        this.x+=this.dx;
-        this.y+=this.dy;
+        this.x += this.dx * velocidadGlobal;
+        this.y += this.dy * velocidadGlobal;
 
         if(this.y + this.r < 0){
             this.y = canvas2.height + this.r;
@@ -90,6 +102,7 @@ class Circle2 {
     }
 }
 
+// 💥 PARTÍCULAS
 class Particle {
     constructor(x,y,color){
         this.x=x;
@@ -128,12 +141,7 @@ function detectarMouse(c){
     return Math.sqrt(dx*dx+dy*dy)<c.r;
 }
 
-function mostrarMensajeNivel(){
-    let m=document.getElementById("mensajeNivel");
-    m.textContent=`🎉 Nivel ${nivel} completado!`;
-    setTimeout(()=>m.textContent="",2000);
-}
-
+// UI
 function actualizarUI(){
     let p=((eliminadosNivel/10)*100).toFixed(0);
 
@@ -145,24 +153,22 @@ function actualizarUI(){
     barra.textContent=p+"%";
 }
 
+function mostrarMensajeNivel(){
+    let m=document.getElementById("mensajeNivel");
+    m.textContent=`🎉 Nivel ${nivel} completado!`;
+    setTimeout(()=>m.textContent="",2000);
+}
+
+// INICIO
 function iniciarColision(){
     cancelAnimationFrame(anim2);
 
-    circles2=[];
     particles=[];
-
-    eliminados=0;
     eliminadosNivel=0;
     nivel=0;
     velocidadGlobal=1;
 
-    for(let i=0;i<NUM_CIRCLES;i++){
-        let r=Math.random()*20+10;
-        let x=Math.random()*(canvas2.width-2*r)+r;
-        let y=Math.random()*canvas2.height;
-
-        circles2.push(new Circle2(x,y,r));
-    }
+    crearCirculos();
 
     actualizarUI();
     animar2();
@@ -172,9 +178,8 @@ function animar2(){
     anim2=requestAnimationFrame(animar2);
     ctx2.clearRect(0,0,canvas2.width,canvas2.height);
 
-    circles2.forEach(c=>c.color="rgba(0,200,255,0.6)");
-
     circles2.forEach(c=>{
+        c.color="rgba(0,200,255,0.6)";
         if(detectarMouse(c)){
             c.color="rgba(0,255,100,0.8)";
         }
