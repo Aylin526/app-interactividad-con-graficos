@@ -1,8 +1,9 @@
 const canvas2 = document.getElementById("canvas2");
 const ctx2 = canvas2.getContext("2d");
 
+// 🔥 ahora toma tamaño real del CSS
 canvas2.width = canvas2.offsetWidth;
-canvas2.height = 250;
+canvas2.height = canvas2.offsetHeight;
 
 const NUM_CIRCLES = 25;
 
@@ -36,15 +37,13 @@ canvas2.addEventListener("click", ()=>{
 
             eliminadosNivel++;
 
-            // 🔥 subir nivel
             if(eliminadosNivel === 10){
                 nivel++;
                 eliminadosNivel = 0;
 
                 velocidadGlobal += 0.3;
 
-                crearCirculos(); // 🔄 NUEVO NIVEL
-
+                crearCirculos();
                 mostrarMensajeNivel();
             }
 
@@ -58,7 +57,11 @@ function crearCirculos(){
     circles2 = [];
 
     for(let i=0;i<NUM_CIRCLES;i++){
-        let r=Math.random()*20+10;
+
+        // 🔥 tamaño proporcional al canvas
+        let base = canvas2.width / 50;
+        let r = Math.random() * base + base/2;
+
         let x=Math.random()*(canvas2.width-2*r)+r;
         let y=Math.random()*canvas2.height;
 
