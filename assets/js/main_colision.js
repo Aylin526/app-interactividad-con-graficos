@@ -1,8 +1,12 @@
 const canvas2 = document.getElementById("canvas2");
 const ctx2 = canvas2.getContext("2d");
 
-canvas2.width = canvas2.clientWidth;
+// 🔹 IMPORTANTE: asegurar tamaño correcto
+canvas2.width = canvas2.offsetWidth;
 canvas2.height = 250;
+
+// 🔹 CANTIDAD DE CÍRCULOS (FALTABA)
+const NUM_CIRCLES = 25;
 
 let circles2 = [];
 let anim2;
@@ -33,6 +37,7 @@ class Circle2 {
         this.x=x;
         this.y=y;
         this.r=r;
+
         this.color="rgba(0,200,255,0.6)";
         this.dx=(Math.random()-0.5)*2;
 
@@ -53,7 +58,11 @@ class Circle2 {
         );
 
         g.addColorStop(0,`rgba(255,255,255,${0.8*this.alpha})`);
-        g.addColorStop(0.3,this.color.replace("0.6", this.alpha));
+
+        // 🔥 CORRECCIÓN IMPORTANTE (alpha dinámico)
+        let colorConAlpha = this.color.replace(/[\d\.]+\)$/, this.alpha + ")");
+        g.addColorStop(0.3, colorConAlpha);
+
         g.addColorStop(1,`rgba(255,255,255,${0.1*this.alpha})`);
 
         ctx2.beginPath();
@@ -66,7 +75,7 @@ class Circle2 {
     }
 
     update(){
-        // Rebote solo horizontal
+        // Rebote horizontal
         if(this.x+this.r>canvas2.width||this.x-this.r<0) this.dx*=-1;
 
         this.x+=this.dx;
@@ -80,7 +89,7 @@ class Circle2 {
             }
         }
 
-        // 🔹 si sale por arriba, reaparece abajo
+        // 🔥 REAPARECER ABAJO
         if(this.y + this.r < 0){
             this.y = canvas2.height + this.r;
             this.alpha = 1;
@@ -112,8 +121,8 @@ function iniciarColision(){
         let r=Math.random()*20+10;
         let x=Math.random()*(canvas2.width-2*r)+r;
 
-        // 🔹 empiezan fuera del canvas (abajo)
-        let y=canvas2.height + Math.random()*100;
+        // 🔥 CAMBIO PARA QUE SÍ SE VEAN DESDE EL INICIO
+        let y=Math.random()*canvas2.height;
 
         circles2.push(new Circle2(x,y,r));
     }
