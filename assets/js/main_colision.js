@@ -1,14 +1,15 @@
 const canvas2 = document.getElementById("canvas2");
 const ctx2 = canvas2.getContext("2d");
 
-// 🔹 IMPORTANTE: asegurar tamaño correcto
+// 🔹 Tamaño correcto
 canvas2.width = canvas2.offsetWidth;
 canvas2.height = 250;
 
-// 🔹 CANTIDAD DE CÍRCULOS (FALTABA)
+// 🔹 Cantidad de círculos
 const NUM_CIRCLES = 25;
 
 let circles2 = [];
+let particles = []; // 🔥 NUEVO
 let anim2;
 
 // =============================
@@ -23,13 +24,16 @@ canvas2.addEventListener("mousemove", function(e){
     mouseY = e.clientY - rect.top;
 });
 
-// 🔹 CLICK
+// 🔥 CLICK → EXPLOSIÓN + ELIMINAR
 canvas2.addEventListener("click", function(){
-    circles2.forEach(c=>{
+    for(let i = circles2.length - 1; i >= 0; i--){
+        let c = circles2[i];
+
         if(detectarMouse(c)){
-            c.disappearing = true;
+            crearExplosion(c.x, c.y, c.color);
+            circles2.splice(i, 1);
         }
-    });
+    }
 });
 
 class Circle2 {
@@ -43,10 +47,6 @@ class Circle2 {
 
         // 🔹 movimiento hacia arriba
         this.dy=-(Math.random()*1+0.5);
-
-        // 🔹 desaparición
-        this.alpha = 1;
-        this.disappearing = false;
     }
 
     draw(){
@@ -57,20 +57,19 @@ class Circle2 {
             this.x,this.y,this.r
         );
 
-        g.addColorStop(0,`rgba(255,255,255,${0.8*this.alpha})`);
+        g.addColorStop(0,"rgba(255,255,255,0.8)");
 
-        // 🔥 CORRECCIÓN IMPORTANTE (alpha dinámico)
-        let colorConAlpha = this.color.replace(/[\d\.]+\)$/, this.alpha + ")");
+        let colorConAlpha = this.color.replace(/[\d\.]+\)$/, "0.6)");
         g.addColorStop(0.3, colorConAlpha);
 
-        g.addColorStop(1,`rgba(255,255,255,${0.1*this.alpha})`);
+        g.addColorStop(1,"rgba(255,255,255,0.1)");
 
         ctx2.beginPath();
         ctx2.fillStyle=g;
         ctx2.arc(this.x,this.y,this.r,0,Math.PI*2);
         ctx2.fill();
 
-        ctx2.strokeStyle=`rgba(255,255,255,${0.4*this.alpha})`;
+        ctx2.strokeStyle="rgba(255,255,255,0.4)";
         ctx2.stroke();
     }
 
@@ -81,22 +80,46 @@ class Circle2 {
         this.x+=this.dx;
         this.y+=this.dy;
 
-        // 🔹 desaparecer lentamente
-        if(this.disappearing){
-            this.alpha -= 0.02;
-            if(this.alpha <= 0){
-                this.alpha = 0;
-            }
-        }
-
-        // 🔥 REAPARECER ABAJO
+        // 🔄 reaparece abajo si sale arriba
         if(this.y + this.r < 0){
             this.y = canvas2.height + this.r;
-            this.alpha = 1;
-            this.disappearing = false;
         }
 
         this.draw();
+    }
+}
+
+// 🔥 PARTÍCULAS (EXPLOSIÓN)
+class Particle {
+    constructor(x, y, color){
+        this.x = x;
+        this.y = y;
+        this.r = Math.random()*3 + 2;
+        this.color = color;
+        this.dx = (Math.random()-0.5)*6;
+        this.dy = (Math.random()-0.5)*6;
+        this.alpha = 1;
+    }
+
+    draw(){
+        ctx2.beginPath();
+        ctx2.fillStyle = this.color.replace(/[\d\.]+\)$/, this.alpha + ")");
+        ctx2.arc(this.x, this.y, this.r, 0, Math.PI*2);
+        ctx2.fill();
+    }
+
+    update(){
+        this.x += this.dx;
+        this.y += this.dy;
+        this.alpha -= 0.03;
+        this.draw();
+    }
+}
+
+// 🔥 crear explosión
+function crearExplosion(x, y, color){
+    for(let i=0; i<15; i++){
+        particles.push(new Particle(x, y, color));
     }
 }
 
@@ -120,8 +143,6 @@ function iniciarColision(){
     for(let i=0;i<NUM_CIRCLES;i++){
         let r=Math.random()*20+10;
         let x=Math.random()*(canvas2.width-2*r)+r;
-
-        // 🔥 CAMBIO PARA QUE SÍ SE VEAN DESDE EL INICIO
         let y=Math.random()*canvas2.height;
 
         circles2.push(new Circle2(x,y,r));
@@ -153,6 +174,15 @@ function animar2(){
             c.color="rgba(0,255,100,0.8)";
         }
     });
+
+    // 🔥 actualizar partículas
+    for(let i = particles.length - 1; i >= 0; i--){
+        particles[i].update();
+
+        if(particles[i].alpha <= 0){
+            particles.splice(i, 1);
+        }
+    }
 
     circles2.forEach(c=>c.update());
 }
