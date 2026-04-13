@@ -1,37 +1,51 @@
 const canvas2 = document.getElementById("canvas2");
 const ctx2 = canvas2.getContext("2d");
 
-// 🔹 Tamaño correcto
 canvas2.width = canvas2.offsetWidth;
 canvas2.height = 250;
 
-// 🔹 Cantidad de círculos
 const NUM_CIRCLES = 25;
 
 let circles2 = [];
-let particles = []; // 🔥 NUEVO
+let particles = [];
 let anim2;
 
-// =============================
-// 🔹 MOUSE
-// =============================
+// 🎮 GAME DATA
+let eliminados = 0;
+let eliminadosNivel = 0;
+let nivel = 0;
+let velocidadGlobal = 1;
+
+// MOUSE
 let mouseX = 0;
 let mouseY = 0;
 
-canvas2.addEventListener("mousemove", function(e){
+canvas2.addEventListener("mousemove", e=>{
     const rect = canvas2.getBoundingClientRect();
     mouseX = e.clientX - rect.left;
     mouseY = e.clientY - rect.top;
 });
 
-// 🔥 CLICK → EXPLOSIÓN + ELIMINAR
-canvas2.addEventListener("click", function(){
+// CLICK
+canvas2.addEventListener("click", ()=>{
     for(let i = circles2.length - 1; i >= 0; i--){
         let c = circles2[i];
 
         if(detectarMouse(c)){
             crearExplosion(c.x, c.y, c.color);
-            circles2.splice(i, 1);
+            circles2.splice(i,1);
+
+            eliminados++;
+            eliminadosNivel++;
+
+            if(eliminadosNivel === 10){
+                nivel++;
+                eliminadosNivel = 0;
+                velocidadGlobal += 0.3;
+                mostrarMensajeNivel();
+            }
+
+            actualizarUI();
         }
     }
 });
@@ -41,46 +55,33 @@ class Circle2 {
         this.x=x;
         this.y=y;
         this.r=r;
-
         this.color="rgba(0,200,255,0.6)";
-        this.dx=(Math.random()-0.5)*2;
-
-        // 🔹 movimiento hacia arriba
-        this.dy=-(Math.random()*1+0.5);
+        this.dx=(Math.random()-0.5)*2 * velocidadGlobal;
+        this.dy=-(Math.random()*1+0.5) * velocidadGlobal;
     }
 
     draw(){
         let g=ctx2.createRadialGradient(
-            this.x-this.r*0.3,
-            this.y-this.r*0.3,
-            this.r*0.1,
+            this.x,this.y,this.r*0.1,
             this.x,this.y,this.r
         );
 
-        g.addColorStop(0,"rgba(255,255,255,0.8)");
-
-        let colorConAlpha = this.color.replace(/[\d\.]+\)$/, "0.6)");
-        g.addColorStop(0.3, colorConAlpha);
-
-        g.addColorStop(1,"rgba(255,255,255,0.1)");
+        g.addColorStop(0,"white");
+        g.addColorStop(0.3,this.color);
+        g.addColorStop(1,"transparent");
 
         ctx2.beginPath();
         ctx2.fillStyle=g;
         ctx2.arc(this.x,this.y,this.r,0,Math.PI*2);
         ctx2.fill();
-
-        ctx2.strokeStyle="rgba(255,255,255,0.4)";
-        ctx2.stroke();
     }
 
     update(){
-        // Rebote horizontal
         if(this.x+this.r>canvas2.width||this.x-this.r<0) this.dx*=-1;
 
         this.x+=this.dx;
         this.y+=this.dy;
 
-        // 🔄 reaparece abajo si sale arriba
         if(this.y + this.r < 0){
             this.y = canvas2.height + this.r;
         }
@@ -89,56 +90,71 @@ class Circle2 {
     }
 }
 
-// 🔥 PARTÍCULAS (EXPLOSIÓN)
 class Particle {
-    constructor(x, y, color){
-        this.x = x;
-        this.y = y;
-        this.r = Math.random()*3 + 2;
-        this.color = color;
-        this.dx = (Math.random()-0.5)*6;
-        this.dy = (Math.random()-0.5)*6;
-        this.alpha = 1;
+    constructor(x,y,color){
+        this.x=x;
+        this.y=y;
+        this.r=Math.random()*3+2;
+        this.color=color;
+        this.dx=(Math.random()-0.5)*6;
+        this.dy=(Math.random()-0.5)*6;
+        this.alpha=1;
     }
 
     draw(){
         ctx2.beginPath();
-        ctx2.fillStyle = this.color.replace(/[\d\.]+\)$/, this.alpha + ")");
-        ctx2.arc(this.x, this.y, this.r, 0, Math.PI*2);
+        ctx2.fillStyle=this.color.replace(/[\d\.]+\)$/, this.alpha+")");
+        ctx2.arc(this.x,this.y,this.r,0,Math.PI*2);
         ctx2.fill();
     }
 
     update(){
-        this.x += this.dx;
-        this.y += this.dy;
-        this.alpha -= 0.03;
+        this.x+=this.dx;
+        this.y+=this.dy;
+        this.alpha-=0.03;
         this.draw();
     }
 }
 
-// 🔥 crear explosión
-function crearExplosion(x, y, color){
-    for(let i=0; i<15; i++){
-        particles.push(new Particle(x, y, color));
+function crearExplosion(x,y,color){
+    for(let i=0;i<15;i++){
+        particles.push(new Particle(x,y,color));
     }
 }
 
-function detectar(c1,c2){
-    let dx=c1.x-c2.x;
-    let dy=c1.y-c2.y;
-    return Math.sqrt(dx*dx+dy*dy)<c1.r+c2.r;
+function detectarMouse(c){
+    let dx=mouseX-c.x;
+    let dy=mouseY-c.y;
+    return Math.sqrt(dx*dx+dy*dy)<c.r;
 }
 
-// 🔹 detectar mouse
-function detectarMouse(c){
-    let dx = mouseX - c.x;
-    let dy = mouseY - c.y;
-    return Math.sqrt(dx*dx + dy*dy) < c.r;
+function mostrarMensajeNivel(){
+    let m=document.getElementById("mensajeNivel");
+    m.textContent=`🎉 Nivel ${nivel} completado!`;
+    setTimeout(()=>m.textContent="",2000);
+}
+
+function actualizarUI(){
+    let p=((eliminadosNivel/10)*100).toFixed(0);
+
+    document.getElementById("contador").textContent=`Progreso: ${eliminadosNivel}/10 (${p}%)`;
+    document.getElementById("nivel").textContent=`Nivel: ${nivel}`;
+
+    let barra=document.getElementById("barraProgreso");
+    barra.style.width=p+"%";
+    barra.textContent=p+"%";
 }
 
 function iniciarColision(){
     cancelAnimationFrame(anim2);
+
     circles2=[];
+    particles=[];
+
+    eliminados=0;
+    eliminadosNivel=0;
+    nivel=0;
+    velocidadGlobal=1;
 
     for(let i=0;i<NUM_CIRCLES;i++){
         let r=Math.random()*20+10;
@@ -148,6 +164,7 @@ function iniciarColision(){
         circles2.push(new Circle2(x,y,r));
     }
 
+    actualizarUI();
     animar2();
 }
 
@@ -155,32 +172,18 @@ function animar2(){
     anim2=requestAnimationFrame(animar2);
     ctx2.clearRect(0,0,canvas2.width,canvas2.height);
 
-    // Color base
     circles2.forEach(c=>c.color="rgba(0,200,255,0.6)");
 
-    // Colisiones
-    for(let i=0;i<circles2.length;i++){
-        for(let j=i+1;j<circles2.length;j++){
-            if(detectar(circles2[i],circles2[j])){
-                circles2[i].color="rgba(255,0,0,0.6)";
-                circles2[j].color="rgba(255,0,0,0.6)";
-            }
-        }
-    }
-
-    // Mouse
     circles2.forEach(c=>{
         if(detectarMouse(c)){
             c.color="rgba(0,255,100,0.8)";
         }
     });
 
-    // 🔥 actualizar partículas
-    for(let i = particles.length - 1; i >= 0; i--){
+    for(let i=particles.length-1;i>=0;i--){
         particles[i].update();
-
-        if(particles[i].alpha <= 0){
-            particles.splice(i, 1);
+        if(particles[i].alpha<=0){
+            particles.splice(i,1);
         }
     }
 
